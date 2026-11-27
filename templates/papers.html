@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ 'Edit Paper #' ~ edit_paper.paper_id if edit_paper else 'Submit New Paper' }}</h2>
+    <form method="post" action="/papers/save">
+        <input type="hidden" name="paper_id" value="{{ edit_paper.paper_id if edit_paper else '' }}">
+        <div class="grid">
+            <div>
+                <label>Track *</label>
+                <select name="track_id" required>
+                    {% for t in tracks %}
+                        <option value="{{ t.track_id }}" {{ 'selected' if edit_paper and edit_paper.track_id == t.track_id else '' }}>
+                            #{{ t.track_id }} [{{ t.acronym }}] {{ t.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Status *</label>
+                <select name="status" required>
+                    {% for st in ['submitted', 'under review', 'accepted', 'rejected', 'withdrawn'] %}
+                        <option value="{{ st }}" {{ 'selected' if edit_paper and edit_paper.status == st else '' }}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Assigned Session (Only 'accepted' papers in same conference)</label>
+                <select name="session_id">
+                    <option value="">-- Unassigned (NULL) --</option>
+                    {% for s in sessions %}
+                        <option value="{{ s.session_id }}" {{ 'selected' if edit_paper and edit_paper.session_id == s.session_id else '' }}>
+                            #{{ s.session_id }} [{{ s.acronym }}] {{ s.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Submission Date *</label>
+                <input type="date" name="submission_date" required value="{{ edit_paper.submission_date if edit_paper else today_str }}">
+            </div>
+        </div>
+        <div style="margin-top:10px;" class="grid">
+            <div><label>Title *</label><input type="text" name="title" required value="{{ edit_paper.title if edit_paper else '' }}"></div>
+            <div><label>Keywords (comma-separated) *</label><input type="text" name="keywords" required placeholder="machine learning, databases" value="{{ edit_paper.keywords_csv if edit_paper else '' }}"></div>
+        </div>
+        <div style="margin-top:10px;">
+            <label>Abstract *</label>
+            <textarea name="abstract" rows="2" required>{{ edit_paper.abstract if edit_paper else '' }}</textarea>
+        </div>
+        <div style="margin-top:10px;" class="grid">
+            <div>
+                <label>Ordered Author IDs (comma-separated, e.g. <code>2, 3, 9</code>) *</label>
+                <input type="text" name="author_ids" required placeholder="2, 3" value="{{ edit_paper.author_ids_csv if edit_paper else '' }}">
+                <small>Registered Authors: {% for a in authors %}#{{ a.author_id }} {{ a.full_name }}{{ ', ' if not loop.last else '' }}{% endfor %}</small>
+            </div>
+            <div>
+                <label>Corresponding Author *</label>
+                <select name="corresponding_author_id" required>
+                    {% for a in authors %}
+                        <option value="{{ a.author_id }}" {{ 'selected' if edit_paper and edit_paper.corresponding_author_id == a.author_id else '' }}>
+                            #{{ a.author_id }} — {{ a.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        {% if not edit_paper %}
+        <div style="margin-top:10px;" class="grid">
+            <div><label>Initial Version No *</label><input type="number" name="initial_version_no" min="1" value="1" required></div>
+            <div><label>Initial File Location *</label><input type="text" name="initial_file_location" value="/storage/papers/new/v1.pdf" required></div>
+            <div><label>Change Note (Optional)</label><input type="text" name="initial_change_note" value="Initial submission"></div>
+        </div>
+        {% endif %}
+
+        <div style="margin-top:14px;" class="actions">
+            <button type="submit">{{ 'Update Paper' if edit_paper else 'Create Paper' }}</button>
+            {% if edit_paper %}<a href="/papers" class="btn btn-secondary">Cancel Edit</a>{% endif %}
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Papers &amp; Versions ({{ papers|length }})</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Title, Track &amp; Keywords</th><th>Status &amp; Session</th><th>Ordered Authors</th><th>Versions (Highest First)</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for p in papers %}
+            <tr>
+                <td>{{ p.paper_id }}</td>
+                <td>
+                    <strong>{{ p.title }}</strong><br>
+                    <small>Track: [{{ p.conference_acronym }}] {{ p.track_name }} | Submitted: {{ p.submission_date }}</small><br>
+                    <small>Keywords: <em>{{ p.keywords_csv }}</em></small>
+                </td>
+                <td>
+                    <span class="badge">{{ p.status }}</span><br>
+                    <small>Session: {{ '#' ~ p.session_id ~ ' ' ~ p.session_title if p.session_id else 'Unassigned' }}</small>
+                </td>
+                <td><small>{{ p.authors_display }}</small></td>
+                <td>
+                    {% for v in versions_by_paper.get(p.paper_id, []) %}
+                        <div style="margin-bottom:4px; border-bottom:1px dashed #e5e7eb; padding-bottom:3px;">
+                            <strong>v{{ v.version_no }}</strong>: <code>{{ v.file_location }}</code>
+                            {% if v.change_note %}<br><small>{{ v.change_note }}</small>{% endif %}
+                            <form method="post" action="/papers/{{ p.paper_id }}/versions/{{ v.version_no }}/delete" style="display:inline;">
+                                <button type="submit" class="btn-danger btn-sm" style="padding:1px 5px; font-size:10px;">x</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                    <form method="post" action="/papers/{{ p.paper_id }}/versions/add" style="margin-top:6px; display:flex; gap:4px; flex-wrap:wrap;">
+                        <input type="number" name="version_no" min="1" placeholder="v#" style="width:52px;" required>
+                        <input type="text" name="file_location" placeholder="/storage/.../v2.pdf" style="width:140px;" required>
+                        <input type="text" name="change_note" placeholder="Note" style="width:100px;">
+                        <button type="submit" class="btn-sm">+Ver</button>
+                    </form>
+                </td>
+                <td class="actions">
+                    <a href="/papers?edit_id={{ p.paper_id }}" class="btn btn-sm">Edit</a>
+                    <form method="post" action="/papers/{{ p.paper_id }}/delete" onsubmit="return confirm('Delete Paper #{{ p.paper_id }} and all its versions/reviews?');">
+                        <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

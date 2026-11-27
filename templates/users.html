@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ 'Edit User #' ~ edit_user.user_id if edit_user else 'Create New User (Author / Reviewer)' }}</h2>
+    <form method="post" action="/users/save">
+        <input type="hidden" name="user_id" value="{{ edit_user.user_id if edit_user else '' }}">
+        <div class="grid">
+            <div><label>Given Name *</label><input type="text" name="given_name" required value="{{ edit_user.given_name if edit_user else '' }}"></div>
+            <div><label>Surname *</label><input type="text" name="surname" required value="{{ edit_user.surname if edit_user else '' }}"></div>
+            <div><label>Email *</label><input type="email" name="email" required value="{{ edit_user.email if edit_user else '' }}"></div>
+            <div><label>Affiliation *</label><input type="text" name="affiliation" required value="{{ edit_user.affiliation if edit_user else '' }}"></div>
+            <div><label>Country *</label><input type="text" name="country" required value="{{ edit_user.country if edit_user else '' }}"></div>
+            <div><label>Phone Number *</label><input type="text" name="phone_number" required value="{{ edit_user.phone_number if edit_user else '' }}"></div>
+        </div>
+        <hr style="margin:14px 0; border:none; border-top:1px solid #eaeef2;">
+        <div class="grid">
+            <div>
+                <label><input type="checkbox" name="is_author" {{ 'checked' if (edit_user and edit_user.is_author) or not edit_user else '' }}> Author Role</label>
+                <label>ORCID (Optional)</label>
+                <input type="text" name="orcid" placeholder="0000-0002-1234-5678" value="{{ edit_user.orcid or '' if edit_user else '' }}">
+                <label style="margin-top:6px;">Research Areas (comma-separated)</label>
+                <input type="text" name="research_areas" placeholder="Machine Learning, Databases" value="{{ edit_user.research_areas if edit_user else '' }}">
+            </div>
+            <div>
+                <label><input type="checkbox" name="is_reviewer" {{ 'checked' if edit_user and edit_user.is_reviewer else '' }}> Reviewer Role</label>
+                <label>Years of Reviewing Experience</label>
+                <input type="number" name="years_experience" min="0" value="{{ edit_user.years_experience if (edit_user and edit_user.years_experience is not none) else 0 }}">
+                <label style="margin-top:6px;">Expertise Areas (comma-separated)</label>
+                <input type="text" name="expertise_areas" placeholder="Databases, Distributed Systems" value="{{ edit_user.expertise_areas if edit_user else '' }}">
+            </div>
+        </div>
+        <div style="margin-top:14px;" class="actions">
+            <button type="submit">{{ 'Update User' if edit_user else 'Create User' }}</button>
+            {% if edit_user %}<a href="/users" class="btn btn-secondary">Cancel Edit</a>{% endif %}
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Registered Users ({{ users|length }})</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Name &amp; Email</th><th>Affiliation / Country</th><th>Phone</th><th>Author Profile</th><th>Reviewer Profile</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u.user_id }}</td>
+                <td><strong>{{ u.given_name }} {{ u.surname }}</strong><br><small>{{ u.email }}</small></td>
+                <td>{{ u.affiliation }}<br><small>{{ u.country }}</small></td>
+                <td>{{ u.phone_number }}</td>
+                <td>
+                    {% if u.is_author %}
+                        <span class="badge">Author</span> ORCID: {{ u.orcid or 'N/A' }}<br><small>{{ u.research_areas }}</small>
+                    {% else %}—{% endif %}
+                </td>
+                <td>
+                    {% if u.is_reviewer %}
+                        <span class="badge">Reviewer</span> {{ u.years_experience }} yrs<br><small>{{ u.expertise_areas }}</small>
+                    {% else %}—{% endif %}
+                </td>
+                <td class="actions">
+                    <a href="/users?edit_id={{ u.user_id }}" class="btn btn-sm">Edit</a>
+                    <form method="post" action="/users/{{ u.user_id }}/delete" onsubmit="return confirm('Delete User #{{ u.user_id }}?');">
+                        <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ 'Edit Session #' ~ edit_session.session_id if edit_session else 'Create Conference Session' }}</h2>
+    <form method="post" action="/sessions/save">
+        <input type="hidden" name="session_id" value="{{ edit_session.session_id if edit_session else '' }}">
+        <div class="grid">
+            <div>
+                <label>Conference *</label>
+                <select name="conference_id" required>
+                    {% for c in conferences %}
+                        <option value="{{ c.conference_id }}" {{ 'selected' if edit_session and edit_session.conference_id == c.conference_id else '' }}>
+                            #{{ c.conference_id }} — {{ c.acronym }} ({{ c.city }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div><label>Session Title *</label><input type="text" name="title" required value="{{ edit_session.title if edit_session else '' }}"></div>
+            <div><label>Date *</label><input type="date" name="session_date" required value="{{ edit_session.session_date if edit_session else '2026-10-16' }}"></div>
+            <div><label>Start Time *</label><input type="time" name="start_time" required value="{{ edit_session.start_time if edit_session else '10:00' }}"></div>
+            <div><label>End Time *</label><input type="time" name="end_time" required value="{{ edit_session.end_time if edit_session else '12:00' }}"></div>
+            <div><label>Room Label *</label><input type="text" name="room_label" required value="{{ edit_session.room_label if edit_session else '' }}"></div>
+            <div>
+                <label>Session Chair (Must be in conference's reviewer pool) *</label>
+                <select name="chair_id" required>
+                    {% for r in reviewers %}
+                        <option value="{{ r.reviewer_id }}" {{ 'selected' if edit_session and edit_session.chair_id == r.reviewer_id else '' }}>
+                            #{{ r.reviewer_id }} — {{ r.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div style="margin-top:14px;" class="actions">
+            <button type="submit">{{ 'Update Session' if edit_session else 'Create Session' }}</button>
+            {% if edit_session %}<a href="/sessions" class="btn btn-secondary">Cancel Edit</a>{% endif %}
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Conference Sessions ({{ sessions|length }})</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Conference</th><th>Title</th><th>Date &amp; Time</th><th>Room</th><th>Chair</th><th>Assigned Papers</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for s in sessions %}
+            <tr>
+                <td>{{ s.session_id }}</td>
+                <td>{{ s.conference_acronym }} ({{ s.conference_city }})</td>
+                <td><strong>{{ s.title }}</strong></td>
+                <td>{{ s.session_date }}<br>{{ s.start_time }}–{{ s.end_time }}</td>
+                <td>{{ s.room_label }}</td>
+                <td>#{{ s.chair_id }} — {{ s.chair_name }}</td>
+                <td><small>{{ s.assigned_papers }}</small></td>
+                <td class="actions">
+                    <a href="/sessions?edit_id={{ s.session_id }}" class="btn btn-sm">Edit</a>
+                    <form method="post" action="/sessions/{{ s.session_id }}/delete" onsubmit="return confirm('Delete Session #{{ s.session_id }}?');">
+                        <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CSCI 341 - Conference Management System</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f6f8fa; color: #1f2328; }
+        header { background: #1b2a4a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 18px; }
+        nav a { color: #d0d7de; text-decoration: none; margin-left: 16px; padding: 6px 10px; border-radius: 4px; font-weight: 500; }
+        nav a.active, nav a:hover { background: #2d4373; color: #fff; }
+        main { max-width: 1280px; margin: 20px auto; padding: 0 20px 40px; }
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; font-weight: 500; }
+        .alert-ok { background: #dafbe1; border: 1px solid #2da44e; color: #116329; }
+        .alert-err { background: #ffebe9; border: 1px solid #cf222e; color: #82071e; }
+        .card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 18px; margin-bottom: 20px; }
+        h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid #eaeef2; padding-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { border: 1px solid #d8dee4; padding: 8px 10px; text-align: left; vertical-align: top; }
+        th { background: #f3f4f6; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+        label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+        input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid #afb8c1; border-radius: 5px; font-size: 13px;
+        }
+        button, .btn { background: #1f6feb; color: #fff; border: none; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+        .btn-danger { background: #cf222e; }
+        .btn-secondary { background: #6e7781; }
+        .btn-sm { padding: 4px 8px; font-size: 12px; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; background: #ddf4ff; color: #0969da; font-weight: 600; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>CSCI 341 — Research Conference &amp; Paper Review System</h1>
+    <nav>
+        <a href="/" class="{{ 'active' if active_tab == 'dashboard' else '' }}">Dashboard &amp; Schedule</a>
+        <a href="/users" class="{{ 'active' if active_tab == 'users' else '' }}">Users</a>
+        <a href="/papers" class="{{ 'active' if active_tab == 'papers' else '' }}">Papers &amp; Versions</a>
+        <a href="/reviews" class="{{ 'active' if active_tab == 'reviews' else '' }}">Reviews</a>
+        <a href="/sessions" class="{{ 'active' if active_tab == 'sessions' else '' }}">Sessions</a>
+    </nav>
+</header>
+<main>
+    {% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+    {% if err %}<div class="alert alert-err">{{ err }}</div>{% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

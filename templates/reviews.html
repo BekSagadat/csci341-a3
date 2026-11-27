@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ 'Edit Review #' ~ edit_review.review_id if edit_review else 'Submit Completed Review' }}</h2>
+    <form method="post" action="/reviews/save">
+        <input type="hidden" name="review_id" value="{{ edit_review.review_id if edit_review else '' }}">
+        <div class="grid">
+            <div>
+                <label>Paper *</label>
+                <select name="paper_id" required>
+                    {% for p in papers %}
+                        <option value="{{ p.paper_id }}" {{ 'selected' if edit_review and edit_review.paper_id == p.paper_id else '' }}>
+                            #{{ p.paper_id }} — {{ p.title }} ({{ p.status }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Reviewer *</label>
+                <select name="reviewer_id" required>
+                    {% for r in reviewers %}
+                        <option value="{{ r.reviewer_id }}" {{ 'selected' if edit_review and edit_review.reviewer_id == r.reviewer_id else '' }}>
+                            #{{ r.reviewer_id }} — {{ r.full_name }} ({{ r.years_experience }} yrs)
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Overall Score (1–5) *</label>
+                <select name="overall_score" required>
+                    {% for sc in [1, 2, 3, 4, 5] %}
+                        <option value="{{ sc }}" {{ 'selected' if (edit_review and edit_review.overall_score == sc) or (not edit_review and sc == 4) else '' }}>{{ sc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Recommendation *</label>
+                <select name="recommendation" required>
+                    <option value="accept" {{ 'selected' if edit_review and edit_review.recommendation == 'accept' else '' }}>accept</option>
+                    <option value="reject" {{ 'selected' if edit_review and edit_review.recommendation == 'reject' else '' }}>reject</option>
+                </select>
+            </div>
+            <div>
+                <label>Submission Date *</label>
+                <input type="date" name="review_submission_date" required value="{{ edit_review.review_submission_date if edit_review else today_str }}">
+            </div>
+        </div>
+        <div style="margin-top:10px;" class="grid">
+            <div><label>Comments for Authors *</label><textarea name="comments_for_authors" rows="2" required>{{ edit_review.comments_for_authors if edit_review else '' }}</textarea></div>
+            <div><label>Confidential Comments for Organizers (Optional)</label><textarea name="confidential_comments" rows="2">{{ edit_review.confidential_comments or '' if edit_review else '' }}</textarea></div>
+        </div>
+        <div style="margin-top:14px;" class="actions">
+            <button type="submit">{{ 'Update Review' if edit_review else 'Submit Review' }}</button>
+            {% if edit_review %}<a href="/reviews" class="btn btn-secondary">Cancel Edit</a>{% endif %}
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Completed Reviews ({{ reviews|length }})</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Paper</th><th>Reviewer</th><th>Score &amp; Rec</th><th>Comments for Authors</th><th>Confidential</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for r in reviews %}
+            <tr>
+                <td>{{ r.review_id }}</td>
+                <td>#{{ r.paper_id }} — {{ r.paper_title }}</td>
+                <td>#{{ r.reviewer_id }} — {{ r.reviewer_name }}</td>
+                <td><strong>{{ r.overall_score }}/5</strong> (<span class="badge">{{ r.recommendation }}</span>)</td>
+                <td>{{ r.comments_for_authors }}</td>
+                <td>{{ r.confidential_comments or '—' }}</td>
+                <td>{{ r.review_submission_date }}</td>
+                <td class="actions">
+                    <a href="/reviews?edit_id={{ r.review_id }}" class="btn btn-sm">Edit</a>
+                    <form method="post" action="/reviews/{{ r.review_id }}/delete" onsubmit="return confirm('Delete Review #{{ r.review_id }}?');">
+                        <button type="submit" class="btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

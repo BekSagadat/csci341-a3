@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+        <strong>Database Overview &amp; Supporting Reference Tables</strong><br>
+        <small>Conferences, Tracks, Reviewer Pools, and the <code>accepted_paper_schedule</code> view.</small>
+    </div>
+    <form method="post" action="/reset-seed" onsubmit="return confirm('Reset entire database back to initial seed data?');">
+        <button type="submit" class="btn-secondary">Reset Database to Seed Data</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Accepted Paper Schedule (View: <code>accepted_paper_schedule</code>)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Conf</th><th>Session</th><th>Date &amp; Time</th><th>Room</th><th>Chair</th><th>Paper</th><th>Track</th><th>Corresponding Author</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for row in schedule %}
+            <tr>
+                <td>{{ row.conference_acronym }} (#{{ row.conference_id }})</td>
+                <td>#{{ row.session_id }} — {{ row.session_title }}</td>
+                <td>{{ row.session_date }}<br>{{ row.start_time }}–{{ row.end_time }}</td>
+                <td>{{ row.room_label }}</td>
+                <td>{{ row.chair_full_name }}</td>
+                <td>#{{ row.paper_id }} — {{ row.paper_title }}</td>
+                <td>{{ row.track_name }}</td>
+                <td>{{ row.corresponding_author_name }}<br><small>{{ row.corresponding_author_email }}</small></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">No accepted papers are currently assigned to sessions.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Conferences &amp; Reviewer Pools (Read-Only Reference)</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Acronym &amp; Name</th><th>Location</th><th>Dates</th><th>Deadlines (Sub / Rev)</th><th>Host Institutions</th><th>Reviewer Pool</th></tr>
+        </thead>
+        <tbody>
+        {% for c in conferences %}
+            <tr>
+                <td>{{ c.conference_id }}</td>
+                <td><strong>{{ c.acronym }}</strong> — {{ c.name }}</td>
+                <td>{{ c.city }}, {{ c.country }}</td>
+                <td>{{ c.start_date }} to {{ c.end_date }}</td>
+                <td>{{ c.submission_deadline }} / {{ c.review_deadline }}</td>
+                <td>{{ c.hosts }}</td>
+                <td>{{ c.reviewer_pool }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Research Tracks (Read-Only Reference)</h2>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Conference</th><th>Track Name</th><th>Research Area</th><th>Coordinator</th></tr>
+        </thead>
+        <tbody>
+        {% for t in tracks %}
+            <tr>
+                <td>{{ t.track_id }}</td>
+                <td>{{ t.conference_acronym }}</td>
+                <td>{{ t.name }}</td>
+                <td>{{ t.research_area }}</td>
+                <td>#{{ t.coordinator_id }} — {{ t.coordinator_name }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
